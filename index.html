@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kodiq.dev — Presencia digital con IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306070B'/%3E%3Ccircle cx='20' cy='32' r='4' fill='%2342E8E0'/%3E%3Ccircle cx='44' cy='18' r='4' fill='%235B5FEF'/%3E%3Ccircle cx='44' cy='46' r='4' fill='%235B5FEF'/%3E%3Cpath d='M20 32L44 18M20 32L44 46' stroke='%238A8FA3' stroke-width='1.6'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --void:#06070B;
+    --panel:#0E1019;
+    --panel-2:#141726;
+    --indigo:#5B5FEF;
+    --indigo-soft:#7C7FF5;
+    --cyan:#42E8E0;
+    --amber:#F5A623;
+    --ink:#ECEDF5;
+    --muted:#8A8FA3;
+    --line:rgba(236,237,245,0.09);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.01em;}
+  ::selection{background:var(--indigo); color:var(--ink);}
+  a:focus-visible, button:focus-visible, input:focus-visible{outline:2px solid var(--cyan); outline-offset:3px;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--cyan);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 10px var(--cyan);}
+
+  /* ---------- BACKGROUND FX ---------- */
+  .bg-grid{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(236,237,245,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(236,237,245,0.035) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 0%, black, transparent 75%);
+    mask-image:radial-gradient(ellipse 70% 60% at 50% 0%, black, transparent 75%);
+  }
+  .bg-glow{
+    position:fixed; z-index:0; pointer-events:none; border-radius:50%; filter:blur(90px); opacity:0.28;
+  }
+  .glow-1{width:520px; height:520px; background:var(--indigo); top:-180px; left:-120px;}
+  .glow-2{width:460px; height:460px; background:var(--cyan); top:120px; right:-160px; opacity:0.16;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:60;
+    background:rgba(6,7,11,0.72);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  header .wrap{display:flex; align-items:center; justify-content:space-between; padding-top:18px; padding-bottom:18px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:19px;}
+  .brand .mark{width:26px; height:26px;}
+  .brand .dev{color:var(--muted); font-weight:500;}
+  nav ul{display:flex; gap:32px; list-style:none;}
+  nav a{font-size:14px; font-weight:500; color:var(--muted); transition:color .2s;}
+  nav a:hover{color:var(--ink);}
+  .nav-cta{
+    background:linear-gradient(135deg, var(--indigo), var(--indigo-soft));
+    color:var(--ink) !important;
+    padding:10px 20px; border-radius:8px;
+    font-size:13.5px; font-weight:600;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .nav-cta:hover{transform:translateY(-1px); box-shadow:0 8px 24px -6px rgba(91,95,239,0.5);}
+
+  .btn{
+    display:inline-flex; align-items:center; gap:9px;
+    padding:15px 26px; border-radius:9px;
+    font-size:14px; font-weight:600;
+    border:1px solid transparent;
+    transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    position:relative; z-index:1;
+  }
+  .btn-primary{background:linear-gradient(135deg, var(--indigo), #7A5CF0); color:#fff;}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 14px 30px -10px rgba(91,95,239,0.55);}
+  .btn-ghost{border-color:var(--line); color:var(--ink); background:rgba(236,237,245,0.02);}
+  .btn-ghost:hover{border-color:rgba(236,237,245,0.3); transform:translateY(-2px);}
+  .btn-amber{background:var(--amber); color:#1a1300;}
+  .btn-amber:hover{transform:translateY(-2px); box-shadow:0 14px 30px -10px rgba(245,166,35,0.45);}
+
+  /* ---------- HERO ---------- */
+  .hero{position:relative; padding:172px 0 110px; z-index:1;}
+  .hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:60px; align-items:center;}
+  .hero h1{font-size:clamp(38px, 5vw, 60px); line-height:1.08; margin-top:20px;}
+  .hero h1 .grad{
+    background:linear-gradient(100deg, var(--cyan), var(--indigo-soft));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.lede{margin-top:22px; font-size:17px; color:var(--muted); max-width:480px;}
+  .hero-actions{display:flex; gap:16px; margin-top:36px; flex-wrap:wrap;}
+
+  .terminal{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 40px 80px -30px rgba(0,0,0,0.6);
+  }
+  .terminal-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:14px 18px; border-bottom:1px solid var(--line);
+    background:var(--panel-2);
+  }
+  .terminal-bar .dot{width:10px; height:10px; border-radius:50%;}
+  .terminal-bar .dot:nth-child(1){background:#F5716B;}
+  .terminal-bar .dot:nth-child(2){background:#F5C563;}
+  .terminal-bar .dot:nth-child(3){background:#69D98C;}
+  .terminal-bar .fname{margin-left:8px; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--muted);}
+  .terminal-body{padding:26px 22px; font-family:'JetBrains Mono', monospace; font-size:13.5px; min-height:220px;}
+  .terminal-body .line{color:var(--muted); margin-bottom:10px; display:flex; gap:8px;}
+  .terminal-body .line .prompt{color:var(--cyan);}
+  .terminal-body .line .ok{color:#69D98C;}
+  .terminal-body .cursor{display:inline-block; width:7px; height:15px; background:var(--cyan); animation:blink 1s step-end infinite; vertical-align:middle;}
+  @keyframes blink{50%{opacity:0;}}
+
+  /* ---------- NODE DIVIDER ---------- */
+  .node-divider{display:flex; justify-content:center; padding:6px 0 0; position:relative; z-index:1;}
+  .node-divider svg{width:160px; height:44px;}
+  .node-pulse{animation:pulse 2.6s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:0.4;} 50%{opacity:1;}}
+
+  /* ---------- SECTION SHARED ---------- */
+  .section-pad{padding:100px 0; position:relative; z-index:1;}
+  .section-head{max-width:600px; margin-bottom:52px;}
+  .section-head h2{font-size:clamp(30px,3.6vw,42px); margin-top:14px;}
+  .section-head p{margin-top:14px; color:var(--muted); font-size:15.5px;}
+
+  /* ---------- SOBRE ---------- */
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start;}
+  .about-copy p{color:var(--muted); font-size:16px; max-width:480px;}
+  .about-copy p + p{margin-top:16px;}
+  .check-list{list-style:none; margin-top:26px; display:flex; flex-direction:column; gap:12px;}
+  .check-list li{display:flex; gap:12px; align-items:flex-start; font-size:14.5px; color:var(--ink);}
+  .check-list .tick{width:18px; height:18px; border-radius:5px; background:rgba(66,232,224,0.12); color:var(--cyan); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px;}
+  .check-list .tick svg{width:11px; height:11px;}
+
+  .stat-panel{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:32px;}
+  .stat-panel .big{font-family:'Space Grotesk', sans-serif; font-size:44px; font-weight:700; background:linear-gradient(100deg, var(--cyan), var(--indigo-soft)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .stat-panel .desc{color:var(--muted); font-size:13.5px; margin-top:6px;}
+  .stat-row{display:flex; gap:26px; margin-top:26px; padding-top:26px; border-top:1px solid var(--line);}
+  .stat-row .item .n{font-family:'Space Grotesk', sans-serif; font-size:22px; font-weight:700;}
+  .stat-row .item .l{font-size:12px; color:var(--muted); margin-top:2px;}
+
+  /* ---------- POR QUÉ ELEGIR ---------- */
+  .why{background:var(--panel); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .why-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden;}
+  .why-card{background:var(--panel); padding:32px 26px;}
+  .why-card .icon{width:42px; height:42px; border-radius:10px; background:rgba(91,95,239,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:16px;}
+  .why-card h3{font-size:16px; margin-bottom:8px;}
+  .why-card p{font-size:13px; color:var(--muted);}
+
+  /* ---------- SERVICIOS ---------- */
+  .services-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;}
+  .service-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:30px;
+    transition:border-color .25s ease, transform .25s ease;
+  }
+  .service-card:hover{border-color:rgba(91,95,239,0.4); transform:translateY(-4px);}
+  .service-card .icon{width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:20px;}
+  .service-card.ai .icon{background:linear-gradient(135deg, rgba(66,232,224,0.18), rgba(91,95,239,0.18));}
+  .service-card:not(.ai) .icon{background:rgba(91,95,239,0.12);}
+  .service-card h3{font-size:17px; margin-bottom:8px;}
+  .service-card p{font-size:13.5px; color:var(--muted);}
+  .service-card .tag{
+    display:inline-block; margin-top:14px; font-family:'JetBrains Mono', monospace; font-size:10.5px;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--cyan);
+    padding:4px 10px; border-radius:100px; background:rgba(66,232,224,0.1);
+  }
+
+  /* ---------- PORTAFOLIO ---------- */
+  .portfolio-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .project-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    transition:transform .25s ease, border-color .25s ease;
+  }
+  .project-card:hover{transform:translateY(-4px); border-color:rgba(91,95,239,0.4);}
+  .project-thumb{
+    height:150px; position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .project-thumb::before{content:''; position:absolute; inset:0; opacity:0.9;}
+  .project-thumb .glyph{position:relative; z-index:1; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:28px; color:rgba(255,255,255,0.92);}
+  .th-1::before{background:linear-gradient(135deg, #3B2F63, #1F1B3A);}
+  .th-2::before{background:linear-gradient(135deg, #2C3E50, #1A2530);}
+  .th-3::before{background:linear-gradient(135deg, #223B4A, #12242E);}
+  .th-4::before{background:linear-gradient(135deg, #3A2A4A, #201730);}
+  .th-5::before{background:linear-gradient(135deg, #2A3A2C, #16211A);}
+  .project-info{padding:20px 22px;}
+  .project-info h3{font-size:15.5px; margin-bottom:4px;}
+  .project-info .cat{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;}
+  .project-info .view{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:13px; font-weight:600; color:var(--cyan);}
+
+  /* ---------- TESTIMONIOS ---------- */
+  .testimonials-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .t-card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:28px;}
+  .t-card .stars{color:var(--amber); font-size:13px; letter-spacing:2px; margin-bottom:14px;}
+  .t-card p{font-size:14.5px; color:var(--ink); font-style:italic;}
+  .t-card .who{margin-top:16px; font-size:12.5px; color:var(--muted); font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- PAQUETES ---------- */
+  .pricing-grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .price-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:34px;
+    display:flex; flex-direction:column;
+  }
+  .price-card.featured{
+    border-color:var(--indigo);
+    background:linear-gradient(180deg, rgba(91,95,239,0.08), var(--panel) 40%);
+    position:relative;
+  }
+  .price-card.featured::before{
+    content:'Más popular';
+    position:absolute; top:-13px; left:34px;
+    background:var(--indigo); color:#fff;
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:5px 12px; border-radius:100px;
+  }
+  .price-card.subscription{
+    border-color:rgba(66,232,224,0.4);
+    position:relative;
+  }
+  .price-card.subscription::before{
+    content:'Suscripción mensual';
+    position:absolute; top:-13px; left:34px;
+    background:var(--cyan); color:#06231f;
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase;
+    padding:5px 12px; border-radius:100px;
+  }
+  .price-card h3{font-size:19px;}
+  .price-card .price{font-family:'Space Grotesk', sans-serif; font-size:32px; font-weight:700; margin-top:12px;}
+  .price-card .price span{font-size:14px; color:var(--muted); font-weight:500;}
+  .price-card ul{list-style:none; margin-top:22px; flex-grow:1; display:flex; flex-direction:column; gap:12px;}
+  .price-card li{display:flex; gap:10px; font-size:13.5px; color:var(--muted);}
+  .price-card li svg{width:15px; height:15px; color:var(--cyan); flex-shrink:0; margin-top:2px;}
+  .price-card .btn{margin-top:26px; justify-content:center;}
+
+  /* ---------- CTA FINAL ---------- */
+  .cta-final{
+    background:linear-gradient(135deg, rgba(91,95,239,0.14), rgba(66,232,224,0.08));
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:64px;
+    text-align:center;
+  }
+  .cta-final h2{font-size:clamp(28px,3.6vw,40px);}
+  .cta-final p{color:var(--muted); margin-top:14px; max-width:460px; margin-left:auto; margin-right:auto;}
+  .cta-final .hero-actions{justify-content:center; margin-top:30px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{border-top:1px solid var(--line); padding:44px 0; position:relative; z-index:1;}
+  .foot-grid{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;}
+  .foot-brand{display:flex; align-items:center; gap:9px; font-family:'Space Grotesk', sans-serif; font-weight:700;}
+  footer .fine{font-size:12.5px; color:var(--muted); font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- STATUS BADGE ---------- */
+  .status-strip{
+    display:inline-flex; align-items:center; gap:18px;
+    background:var(--panel); border:1px solid var(--line); border-radius:100px;
+    padding:9px 18px; margin-bottom:28px;
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--muted);
+  }
+  .status-strip .seg{display:flex; align-items:center; gap:7px;}
+  .status-strip .seg::before{content:''; width:6px; height:6px; border-radius:50%; background:var(--cyan); box-shadow:0 0 8px var(--cyan); flex-shrink:0;}
+  .status-strip .seg.busy::before{background:var(--amber); box-shadow:0 0 8px var(--amber);}
+  .status-strip .sep{width:1px; height:12px; background:var(--line);}
+  .status-strip strong{color:var(--ink); font-weight:600;}
+
+  /* ---------- WHATSAPP FLOTANTE ---------- */
+  .whatsapp-float{
+    position:fixed; bottom:26px; right:26px; z-index:70;
+    width:56px; height:56px; border-radius:50%;
+    background:#25D366;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 10px 28px rgba(0,0,0,0.5);
+    transition:transform .25s ease;
+  }
+  .whatsapp-float:hover{transform:translateY(-3px) scale(1.05);}
+  .whatsapp-float svg{width:28px; height:28px;}
+
+  /* ---------- FORMULARIO DE COTIZACIÓN ---------- */
+  .quote-form{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px;
+    padding:36px; max-width:520px; margin:34px auto 0; text-align:left;
+  }
+  .quote-form .field{margin-bottom:18px;}
+  .quote-form label{display:block; font-size:12.5px; font-weight:600; color:var(--ink); margin-bottom:8px; font-family:'JetBrains Mono', monospace; letter-spacing:0.02em;}
+  .quote-form input, .quote-form select{
+    width:100%; padding:13px 15px; border-radius:9px;
+    border:1px solid var(--line); background:var(--void); color:var(--ink);
+    font-family:'Inter', sans-serif; font-size:14px;
+    transition:border-color .2s;
+  }
+  .quote-form select{appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A8FA3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; background-size:16px;}
+  .quote-form input:focus, .quote-form select:focus{border-color:var(--cyan); outline:none;}
+  .quote-form .btn{width:100%; justify-content:center; margin-top:6px;}
+  .quote-form .hint{font-size:12px; color:var(--muted); margin-top:14px; text-align:center;}
+
+  /* ---------- FAQ ---------- */
+  .faq-list{max-width:720px; margin:0 auto;}
+  .faq-item{border-bottom:1px solid var(--line);}
+  .faq-q{
+    width:100%; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:24px 4px; background:none; border:none; color:var(--ink);
+    font-family:'Space Grotesk', sans-serif; font-size:16.5px; font-weight:500; text-align:left;
+  }
+  .faq-q .plus{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition:transform .3s ease, border-color .3s ease;
+  }
+  .faq-q .plus svg{width:12px; height:12px;}
+  .faq-item.open .faq-q .plus{transform:rotate(45deg); border-color:var(--cyan);}
+  .faq-a{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+  .faq-a p{padding:0 4px 24px; color:var(--muted); font-size:14.5px; max-width:600px;}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 940px){
+    nav ul{display:none;}
+    .hero-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr; gap:36px;}
+    .why-grid{grid-template-columns:repeat(2,1fr);}
+    .services-grid{grid-template-columns:repeat(2,1fr);}
+    .portfolio-grid{grid-template-columns:repeat(2,1fr);}
+    .testimonials-grid{grid-template-columns:1fr;}
+    .pricing-grid{grid-template-columns:1fr;}
+    .cta-final{padding:44px 28px;}
+  }
+  @media (max-width: 560px){
+    .wrap{padding:0 20px;}
+    .hero{padding-top:140px;}
+    .why-grid, .services-grid, .portfolio-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow glow-1"></div>
+<div class="bg-glow glow-2"></div>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="32" r="5" fill="#42E8E0"/>
+        <circle cx="44" cy="18" r="5" fill="#5B5FEF"/>
+        <circle cx="44" cy="46" r="5" fill="#5B5FEF"/>
+        <path d="M20 32L44 18M20 32L44 46" stroke="#8A8FA3" stroke-width="1.6"/>
+      </svg>
+      kodiq<span class="dev">.dev</span>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#portafolio">Portafolio</a></li>
+        <li><a href="#paquetes">Paquetes</a></li>
+      </ul>
+    </nav>
+    <a href="#contacto" class="nav-cta">Cotizar</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="status-strip">
+        <span class="seg">Última entrega: hace <strong>3 días</strong></span>
+        <span class="sep"></span>
+        <span class="seg busy">Proyectos en curso: <strong>2</strong></span>
+      </div>
+      <p class="eyebrow">Desarrollo web + automatización con IA</p>
+      <h1>Presencia digital que <span class="grad">piensa, se adapta y vende.</span></h1>
+      <p class="lede">Sitios web, tarjetas NFC y automatizaciones potenciadas con IA para negocios y emprendedores que quieren verse profesionales y generar más contacto real.</p>
+      <div class="hero-actions">
+        <a href="#contacto" class="btn btn-primary">Cotiza ahora</a>
+        <a href="#portafolio" class="btn btn-ghost">Ver portafolio</a>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="fname">kodiq — proceso de entrega</span>
+      </div>
+      <div class="terminal-body" id="terminalBody"></div>
+    </div>
+  </div>
+</section>
+
+<div class="node-divider">
+  <svg viewBox="0 0 160 44" xmlns="http://www.w3.org/2000/svg">
+    <path d="M8 22 L60 10 L104 32 L152 14" stroke="#8A8FA3" stroke-width="1" fill="none" opacity="0.5"/>
+    <circle cx="8" cy="22" r="3.5" fill="#42E8E0" class="node-pulse"/>
+    <circle cx="60" cy="10" r="3.5" fill="#5B5FEF" class="node-pulse" style="animation-delay:.4s"/>
+    <circle cx="104" cy="32" r="3.5" fill="#5B5FEF" class="node-pulse" style="animation-delay:.8s"/>
+    <circle cx="152" cy="14" r="3.5" fill="#42E8E0" class="node-pulse" style="animation-delay:1.2s"/>
+  </svg>
+</div>
+
+<section class="section-pad" id="sobre">
+  <div class="wrap about-grid">
+    <div class="about-copy">
+      <p class="eyebrow">Sobre kodiq.dev</p>
+      <h2 style="margin-top:14px; font-size:clamp(28px,3.4vw,38px);">No solo construyo sitios. Construyo sistemas que trabajan por ti.</h2>
+      <p style="margin-top:20px;">Ayudo a negocios y emprendedores a tener una presencia digital profesional, moderna y funcional — combinando desarrollo web con herramientas de IA que aceleran la entrega sin sacrificar calidad.</p>
+      <p>El objetivo nunca es solo que tu sitio se vea bien, sino que genere contacto, confianza y ventas reales.</p>
+      <ul class="check-list">
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Comunicación clara y honesta en cada etapa</li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Diseño enfocado en resultados, no solo en estética</li>
+        <li><span class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Soporte y acompañamiento después de la entrega</li>
+      </ul>
+    </div>
+    <div class="stat-panel">
+      <div class="big">+20</div>
+      <div class="desc">proyectos entregados a negocios locales y emprendedores</div>
+      <div class="stat-row">
+        <div class="item"><div class="n">100%</div><div class="l">optimizado para móvil</div></div>
+        <div class="item"><div class="n">5.0★</div><div class="l">satisfacción promedio</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why section-pad">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Por qué kodiq.dev</p>
+      <h2>Cuatro razones para trabajar juntos.</h2>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+        <h3>Enfoque en resultados</h3>
+        <p>No solo diseño webs bonitas: creo sitios pensados para generar contacto y ventas.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <h3>Proceso claro</h3>
+        <p>Sabes desde el inicio qué se hará, cuánto tomará y qué recibirás.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+        <h3>Optimizado para celular</h3>
+        <p>Tu web se ve perfecta y carga rápido en cualquier dispositivo.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <h3>Acompañamiento real</h3>
+        <p>No te dejo solo después de entregar — te ayudo a sacarle provecho.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="servicios">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Servicios</p>
+      <h2>Todo lo que necesitas para verte profesional.</h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20"/></svg></div>
+        <h3>Desarrollo web</h3>
+        <p>Webs modernas, rápidas y enfocadas en resultados.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="3"/><circle cx="17" cy="13" r="2"/></svg></div>
+        <h3>Tarjetas NFC</h3>
+        <p>Comparte tu información con solo acercar la tarjeta.</p>
+      </div>
+      <div class="service-card">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B5FEF" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="18" r="0.8" fill="#5B5FEF"/></svg></div>
+        <h3>Tarjeta digital</h3>
+        <p>Perfil profesional con enlaces, QR y redes sociales.</p>
+      </div>
+      <div class="service-card ai">
+        <div class="icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#42E8E0" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/><circle cx="8.5" cy="9" r="1.2" fill="#42E8E0" stroke="none"/><circle cx="15.5" cy="9" r="1.2" fill="#42E8E0" stroke="none"/><path d="M8.5 12.5c1 .8 2 .8 3.5.8s2.5 0 3.5-.8"/></svg></div>
+        <h3>Automatización de IA</h3>
+        <p>Programación de contenido, respuestas automáticas y reportes — para que tus redes trabajen aunque tú no estés conectado.</p>
+        <span class="tag">Nuevo</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="portafolio">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Portafolio</p>
+      <h2>Proyectos entregados a negocios reales.</h2>
+    </div>
+    <div class="portfolio-grid">
+      <a class="project-card" href="https://bienesraices-2.netlify.app/" target="_blank" rel="noopener">
+        <div class="project-thumb th-1"><span class="glyph">BR</span></div>
+        <div class="project-info"><h3>Bienes Raices</h3><p class="cat">Sitio web</p><span class="view">Ver proyecto →</span></div>
+      </a>
+      <a class="project-card" href="https://blogdecafe-website.netlify.app/" target="_blank" rel="noopener">
+        <div class="project-thumb th-2"><span class="glyph">BC</span></div>
+        <div class="project-info"><h3>Blog de Café</h3><p class="cat">Sitio web</p><span class="view">Ver proyecto →</span></div>
+      </a>
+      <a class="project-card" href="https://devsite-ecommerce.netlify.app/" target="_blank" rel="noopener">
+        <div class="project-thumb th-3"><span class="glyph">EC</span></div>
+        <div class="project-info"><h3>Ecommerce</h3><p class="cat">Tienda en línea</p><span class="view">Ver proyecto →</span></div>
+      </a>
+      <a class="project-card" href="https://floreellee.netlify.app/" target="_blank" rel="noopener">
+        <div class="project-thumb th-4"><span class="glyph">FL</span></div>
+        <div class="project-info"><h3>Floreelle</h3><p class="cat">Sitio web</p><span class="view">Ver proyecto →</span></div>
+      </a>
+      <a class="project-card" href="https://casasabor.netlify.app/" target="_blank" rel="noopener">
+        <div class="project-thumb th-5"><span class="glyph">CS</span></div>
+        <div class="project-info"><h3>Casa Sabor</h3><p class="cat">Sitio web</p><span class="view">Ver proyecto →</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Clientes reales</p>
+      <h2>Resultados que hablan por sí solos.</h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <p>"Mi página ahora se ve profesional y me escriben más clientes por WhatsApp."</p>
+        <div class="who">— Negocio local</div>
+      </div>
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <p>"La tarjeta NFC ha sido perfecta para compartir mis datos en eventos y reuniones."</p>
+        <div class="who">— Emprendedor</div>
+      </div>
+      <div class="t-card">
+        <div class="stars">★★★★★</div>
+        <p>"Proceso claro, buena comunicación y el resultado fue justo lo que necesitaba."</p>
+        <div class="who">— Cliente kodiq.dev</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="paquetes">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Paquetes</p>
+      <h2>Precios claros, sin sorpresas.</h2>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <h3>Tarjeta NFC + Tarjeta Digital</h3>
+        <div class="price">$389 <span>MXN — desde</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Perfil digital personalizado</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Logo personalizado</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Enlaces a Redes Sociales</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Código QR listo para compartir</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Actualizaciones básicas</li>
+        </ul>
+        <a href="https://wa.me/4461270942?text=Hola,%20me%20interesa%20el%20paquete%20de%20Tarjeta%20NFC%20más%20Tarjeta%20Digital" class="btn btn-ghost">Me interesa</a>
+      </div>
+
+      <div class="price-card featured">
+        <h3>Web + Tarjeta NFC + Tarjeta Digital</h3>
+        <div class="price">$2,699 <span>MXN — desde</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Página web profesional</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Diseño responsive</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Tarjeta NFC personalizada</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Integración con WhatsApp</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Automatización para Redes Sociales</li>
+        </ul>
+        <a href="https://wa.me/4461270942?text=Hola,%20me%20interesa%20el%20paquete%20Web%20más%20Tarjeta%20NFC%20más%20Tarjeta%20Digital" class="btn btn-primary">Me interesa</a>
+      </div>
+
+      <div class="price-card">
+        <h3>Tarjeta NFC</h3>
+        <div class="price">$269 <span>MXN — desde</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Tarjeta física con tecnología NFC</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Perfil digital vinculado</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Compartir datos con solo acercar</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Ideal para networking</li>
+        </ul>
+        <a href="https://wa.me/4461270942?text=Hola,%20me%20interesa%20el%20paquete%20de%20Tarjeta%20NFC" class="btn btn-ghost">Me interesa</a>
+      </div>
+
+      <div class="price-card subscription">
+        <h3>Automatización en Redes Sociales</h3>
+        <div class="price">$1,099 <span>MXN — desde</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Respuestas automáticas a mensajes y comentarios</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Reporte mensual de resultados</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Programación de publicaciones</li>
+        </ul>
+        <a href="https://wa.me/4461270942?text=Hola,%20me%20interesa%20la%20Automatización%20en%20Redes%20Sociales" class="btn btn-ghost">Me interesa</a>
+      </div>
+
+      <div class="price-card">
+        <h3>Website</h3>
+        <div class="price">$2,499 <span>MXN — desde</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Página web profesional</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Diseño responsive</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>Integración con WhatsApp</li>
+        </ul>
+        <a href="https://wa.me/4461270942?text=Hola,%20me%20interesa%20el%20paquete%20de%20Website" class="btn btn-ghost">Me interesa</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="faq">
+  <div class="wrap">
+    <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
+      <p class="eyebrow" style="justify-content:center;">Preguntas frecuentes</p>
+      <h2>Antes de escribirme, esto seguro te sirve.</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button type="button" class="faq-q">
+          ¿Cuánto tarda un proyecto?
+          <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><p>Una tarjeta digital o NFC suele estar lista en 24-48 horas. Un sitio web completo toma entre 5 y 10 días hábiles, dependiendo del alcance y de qué tan rápido recibo el contenido de tu negocio.</p></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">
+          ¿Qué necesito para empezar?
+          <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><p>Solo cuéntame de tu negocio: a qué te dedicas, qué quieres lograr con tu presencia digital y, si tienes, tu logo o fotos. Si no tienes nada de eso todavía, también te ayudo a definirlo desde cero.</p></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">
+          ¿Ofreces mantenimiento después de la entrega?
+          <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><p>Sí. Todos los paquetes incluyen acompañamiento después de la entrega, y puedes pedir actualizaciones o ajustes cuando los necesites — no te dejo solo con el sitio publicado.</p></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-q">
+          ¿Cómo funciona la automatización con IA?
+          <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+        </button>
+        <div class="faq-a"><p>Configuro flujos que responden mensajes frecuentes, organizan a tus clientes y te avisan cuando alguien quiere contactarte — para que no se te escape ningún cliente potencial mientras haces otras cosas.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-pad" id="contacto">
+  <div class="wrap">
+    <div class="cta-final">
+      <p class="eyebrow" style="justify-content:center;">¿Trabajamos juntos?</p>
+      <h2 style="margin-top:14px;">Cuéntame de tu proyecto.</h2>
+      <p>Completa esto y te escribo directo por WhatsApp con una propuesta — sin compromiso.</p>
+
+      <form class="quote-form" id="quoteForm">
+        <div class="field">
+          <label for="qName">Tu nombre</label>
+          <input type="text" id="qName" placeholder="Ej. Ana López" required>
+        </div>
+        <div class="field">
+          <label for="qType">¿Qué necesitas?</label>
+          <select id="qType" required>
+            <option value="" disabled selected>Selecciona una opción</option>
+            <option value="Tarjeta Digital">Tarjeta Digital</option>
+            <option value="Tarjeta NFC">Tarjeta NFC</option>
+            <option value="Web + Tarjeta NFC">Web + Tarjeta NFC</option>
+            <option value="Automatización con IA">Automatización con IA</option>
+            <option value="Automatización de redes sociales">Automatización de redes sociales</option>
+            <option value="No estoy seguro todavía">No estoy seguro todavía</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qBudget">Presupuesto aproximado</label>
+          <select id="qBudget" required>
+            <option value="" disabled selected>Selecciona un rango</option>
+            <option value="Menos de $1,000 MXN">Menos de $1,000 MXN</option>
+            <option value="$1,000 - $3,500 MXN">$1,000 – $3,500 MXN</option>
+            <option value="$3,500 - $7,000 MXN">$3,500 – $7,000 MXN</option>
+            <option value="Más de $7,000 MXN">Más de $7,000 MXN</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-amber">Enviar por WhatsApp</button>
+        <p class="hint">Se abre WhatsApp con tu mensaje ya redactado — tú decides si lo envías.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <svg width="20" height="20" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="32" r="5" fill="#42E8E0"/><circle cx="44" cy="18" r="5" fill="#5B5FEF"/><circle cx="44" cy="46" r="5" fill="#5B5FEF"/>
+        <path d="M20 32L44 18M20 32L44 46" stroke="#8A8FA3" stroke-width="1.6"/>
+      </svg>
+      kodiq.dev
+    </div>
+    <span class="fine">© 2026 kodiq.dev — Desarrollo web & automatización con IA</span>
+  </div>
+</footer>
+
+<a href="https://wa.me/4461270942" class="whatsapp-float" aria-label="Escribir por WhatsApp" target="_blank" rel="noopener">
+  <svg viewBox="0 0 32 32" fill="#06070B" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.386.7 4.61 1.905 6.478L4 29l7.72-1.858A11.94 11.94 0 0016 27c6.627 0 12-5.373 12-12S22.628 3 16.001 3zm6.293 16.982c-.267.75-1.32 1.375-2.157 1.552-.573.12-1.32.216-3.836-.824-3.22-1.332-5.29-4.594-5.452-4.808-.155-.213-1.31-1.745-1.31-3.33 0-1.585.826-2.363 1.12-2.687.293-.324.64-.404.853-.404.213 0 .427 0 .613.01.196.011.46-.075.72.55.267.64.907 2.213.986 2.374.08.16.133.35.026.564-.107.213-.16.346-.32.53-.16.187-.336.417-.48.56-.16.16-.328.334-.14.654.187.32.827 1.365 1.775 2.21 1.22 1.086 2.248 1.423 2.567 1.583.32.16.507.133.694-.08.187-.213.8-.933 1.014-1.253.213-.32.427-.267.72-.16.294.107 1.867.88 2.187 1.04.32.16.534.24.614.373.08.135.08.775-.187 1.525z"/>
+  </svg>
+</a>
+
+<script>
+  const lines = [
+    { prompt:'$', text:'kodiq deploy --cliente "tu-negocio"' },
+    { prompt:'>', text:'analizando objetivos del negocio...' },
+    { prompt:'>', text:'generando estructura y diseño...' },
+    { prompt:'>', text:'optimizando para conversión y móvil...' },
+    { prompt:'>', text:'conectando WhatsApp y automatizaciones...', ok:true },
+    { prompt:'✓', text:'sitio publicado y listo para vender', ok:true }
+  ];
+  const body = document.getElementById('terminalBody');
+  let li = 0, ci = 0;
+
+  function typeLine(){
+    if(li >= lines.length){
+      setTimeout(()=>{ body.innerHTML=''; li=0; ci=0; typeLine(); }, 2200);
+      return;
+    }
+    const current = lines[li];
+    if(ci === 0){
+      const div = document.createElement('div');
+      div.className = 'line';
+      div.innerHTML = `<span class="prompt">${current.prompt}</span><span class="txt${current.ok ? ' ok' : ''}"></span>`;
+      body.appendChild(div);
+    }
+    const txtEl = body.lastChild.querySelector('.txt');
+    if(ci <= current.text.length){
+      txtEl.textContent = current.text.slice(0, ci) + (li === lines.length - 0 ? '' : '');
+      ci++;
+      setTimeout(typeLine, 22);
+    } else {
+      txtEl.innerHTML = current.text + '<span class="cursor"></span>';
+      const prevCursor = body.querySelectorAll('.cursor');
+      if(prevCursor.length > 1) prevCursor[0].remove();
+      li++; ci = 0;
+      setTimeout(typeLine, 420);
+    }
+  }
+  typeLine();
+
+  /* ===== FAQ ACORDEÓN ===== */
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    const q = item.querySelector('.faq-q');
+    const a = item.querySelector('.faq-a');
+    q.addEventListener('click', ()=>{
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(other=>{
+        if(other !== item){
+          other.classList.remove('open');
+          other.querySelector('.faq-a').style.maxHeight = null;
+        }
+      });
+      item.classList.toggle('open', !isOpen);
+      a.style.maxHeight = !isOpen ? a.scrollHeight + 'px' : null;
+    });
+  });
+
+  /* ===== FORMULARIO DE COTIZACIÓN → WHATSAPP ===== */
+  const quoteForm = document.getElementById('quoteForm');
+  quoteForm.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const name = document.getElementById('qName').value.trim();
+    const type = document.getElementById('qType').value;
+    const budget = document.getElementById('qBudget').value;
+    const msg = `Hola, soy ${name}. Me interesa: ${type}. Mi presupuesto aproximado es ${budget}. ¿Podemos platicar?`;
+    window.open(`https://wa.me/4461270942?text=${encodeURIComponent(msg)}`, '_blank');
+  });
+</script>
+
+</body>
+</html>
